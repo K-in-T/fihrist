@@ -73,6 +73,7 @@ window.PracticePhase = function PracticePhase({
         <MultipleChoiceQuiz
           items={items}
           allItems={allItems}
+          selectedBook={selectedBook}
           masteryMap={masteryMap}
           onRecordProgress={onRecordProgress}
         />
@@ -82,6 +83,7 @@ window.PracticePhase = function PracticePhase({
         <TrueFalseQuiz
           items={items}
           allItems={allItems}
+          selectedBook={selectedBook}
           onRecordProgress={onRecordProgress}
         />
       )}
@@ -89,6 +91,7 @@ window.PracticePhase = function PracticePhase({
       {practiceSubMode === 'fill' && (
         <FillInTheBlankQuiz
           items={items}
+          selectedBook={selectedBook}
           onRecordProgress={onRecordProgress}
         />
       )}
@@ -96,6 +99,7 @@ window.PracticePhase = function PracticePhase({
       {practiceSubMode === 'match' && (
         <MatchingGame
           items={items}
+          selectedBook={selectedBook}
           onRecordProgress={onRecordProgress}
         />
       )}
@@ -103,7 +107,7 @@ window.PracticePhase = function PracticePhase({
   );
 };
 
-window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, masteryMap, onRecordProgress }) {
+window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selectedBook, masteryMap, onRecordProgress }) {
   const [question, setQuestion] = useState(null);
   const [selectedOption, setSelectedOption] = useState(null);
   const [recentIds, setRecentIds] = useState([]);
@@ -154,12 +158,14 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
 
   useEffect(() => {
     generateQuestion();
-  }, [items]);
+  }, [selectedBook, items.length]);
 
   if (!question) return null;
 
   const { target, qType, options } = question;
   const isAnswered = selectedOption !== null;
+  // Özel isim sadece isimden numara sorulduğunda veya cevap verildikten sonra gösterilir
+  const canShowNameInPrompt = qType === 'nameToNumber' || isAnswered;
 
   const handleSelect = (optionItem) => {
     if (isAnswered) return;
@@ -198,7 +204,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
               <span className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
                 {target.number}
               </span>
-              {target.name && (
+              {canShowNameInPrompt && target.name && (
                 <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-semibold">
                   {target.name}
                 </span>
@@ -231,7 +237,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
                 <span className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
                   {target.number}
                 </span>
-                {target.name && (
+                {canShowNameInPrompt && target.name && (
                   <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-semibold">
                     {target.name}
                   </span>
@@ -247,6 +253,8 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
         {options.map((opt, idx) => {
           const isThisCorrect = opt.id === target.id;
           const isThisSelected = selectedOption === opt.id;
+          // Şıklarda özel ismi sadece kullanıcı cevapladıktan sonra göstererek kopya/ipucunu önle
+          const showOptionName = Boolean(opt.name) && (isAnswered || qType === 'nameToNumber');
 
           let btnStyle = 'bg-white border-stone-200 hover:border-amber-500 hover:bg-amber-50/30 text-stone-800';
           if (isAnswered) {
@@ -280,7 +288,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-serif font-bold text-base">{opt.number}</span>
-                    {opt.name && (
+                    {showOptionName && (
                       <span className="text-xs px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium">
                         {opt.name}
                       </span>
@@ -333,7 +341,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, maste
   );
 };
 
-window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, onRecordProgress }) {
+window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, selectedBook, onRecordProgress }) {
   const [statement, setStatement] = useState(null);
   const [userChoice, setUserChoice] = useState(null);
 
@@ -372,7 +380,7 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, onRecordProgres
 
   useEffect(() => {
     generateStatement();
-  }, [items]);
+  }, [selectedBook, items.length]);
 
   if (!statement) return null;
 
@@ -399,7 +407,7 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, onRecordProgres
           <span className="text-xl sm:text-2xl font-serif font-bold text-stone-900">
             {target.number}
           </span>
-          {target.name && (
+          {answered && target.name && (
             <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
               {target.name}
             </span>
@@ -489,7 +497,7 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, onRecordProgres
   );
 };
 
-window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, onRecordProgress }) {
+window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, onRecordProgress }) {
   const [challenge, setChallenge] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [result, setResult] = useState(null);
@@ -505,7 +513,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, onRecordProgres
 
   useEffect(() => {
     createChallenge();
-  }, [items]);
+  }, [selectedBook, items.length]);
 
   if (!challenge) return null;
 
@@ -566,7 +574,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, onRecordProgres
               <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
                 [ ? . {target.book === 'Sözler' ? 'Söz' : target.book === 'Mektubat' ? 'Mektup' : target.book === 'Lemalar' ? 'Lema' : 'Şua'} ]
               </span>
-              {target.name && <span className="font-semibold text-stone-700"> ({target.name})</span>}
+              {result !== null && target.name && <span className="font-semibold text-stone-700"> ({target.name})</span>}
               <span> — "{target.topic}"</span>
             </div>
           </>
@@ -576,7 +584,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, onRecordProgres
               Bu Risalenin Telif Tarihini Yazın
             </p>
             <div className="text-base sm:text-xl font-serif text-stone-900 leading-relaxed">
-              <strong>{target.number}</strong> {target.name ? `(${target.name})` : ''} eseri{' '}
+              <strong>{target.number}</strong> {result !== null && target.name ? `(${target.name})` : ''} eseri{' '}
               <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
                 [ Yıl ? ]
               </span>{' '}
@@ -648,7 +656,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, onRecordProgres
   );
 };
 
-window.MatchingGame = function MatchingGame({ items, onRecordProgress }) {
+window.MatchingGame = function MatchingGame({ items, selectedBook, onRecordProgress }) {
   const [roundItems, setRoundItems] = useState([]);
   const [rightColumn, setRightColumn] = useState([]);
   const [selectedLeft, setSelectedLeft] = useState(null);
@@ -665,9 +673,10 @@ window.MatchingGame = function MatchingGame({ items, onRecordProgress }) {
     setWrongPair(null);
   };
 
+  // Yalnızca kitap filtresi veya havuz büyüklüğü değiştiğinde yeni tur başlat; tek eşleştirmede sıfırlama
   useEffect(() => {
     startNewRound();
-  }, [items]);
+  }, [selectedBook, items.length]);
 
   const handleRightClick = (rightItem) => {
     if (!selectedLeft || matchedIds.includes(rightItem.id)) return;
@@ -697,7 +706,7 @@ window.MatchingGame = function MatchingGame({ items, onRecordProgress }) {
             Numara &amp; Konu Eşleştirme
           </h3>
           <p className="text-xs sm:text-sm text-stone-500">
-            Önce bir risale numarası seçin, ardından karşılık gelen konusuna dokunun.
+            Önce bir risale numarası seçin, ardından karşılık gelen konusuna dokunun. ({matchedIds.length}/{roundItems.length} eşleşti)
           </p>
         </div>
 
@@ -719,13 +728,13 @@ window.MatchingGame = function MatchingGame({ items, onRecordProgress }) {
             Tüm Eşleştirmeler Tamamlandı!
           </h4>
           <p className="text-sm text-emerald-800 max-w-md mx-auto">
-            Bu turdaki risale maddelerini başarıyla eşleştirdiniz ve ilerlemeniz Firebase hesabınıza kaydedildi.
+            Bu turdaki {roundItems.length} risale maddesini başarıyla eşleştirdiniz. Yeni sorulardan oluşan yeni bir eşleştirme setine geçebilirsiniz.
           </p>
           <button
             onClick={startNewRound}
             className="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm transition-colors"
           >
-            Yeni Tur Başlat
+            Yeni Eşleştirme Sorularına Geç
           </button>
         </div>
       ) : (
@@ -757,8 +766,9 @@ window.MatchingGame = function MatchingGame({ items, onRecordProgress }) {
                   >
                     <div className="min-w-0">
                       <div className="font-serif font-bold text-sm sm:text-base truncate">{item.number}</div>
-                      {item.name && (
-                        <div className={`text-[11px] sm:text-xs mt-0.5 truncate ${isSelected ? 'text-amber-200' : 'text-stone-500'}`}>
+                      {/* Eşleştirme tamamlanana kadar özel ismi gizle ki ipucu vermesin */}
+                      {isMatched && item.name && (
+                        <div className="text-[11px] sm:text-xs mt-0.5 truncate text-emerald-700">
                           {item.name}
                         </div>
                       )}
