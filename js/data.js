@@ -1,0 +1,178 @@
+const RAW_FIHRIST_DATA = [
+  // -------------------- SÖZLER (1 - 33) --------------------
+  { id: 'soz-1', book: 'Sözler', number: '1. Söz', spokenNum: 'Birinci Söz', name: '', topic: "Bismillah'ın ve ondaki intisabın büyük bir kuvvete medar olduğunun tefsiri.", date: '1926' },
+  { id: 'soz-2', book: 'Sözler', number: '2. Söz', spokenNum: 'İkinci Söz', name: '', topic: 'İman ve küfrün bu dünyada dahi insanın saadetine ve şekavetine medar olduğu.', date: '1926' },
+  { id: 'soz-3', book: 'Sözler', number: '3. Söz', spokenNum: 'Üçüncü Söz', name: '', topic: 'İbadetteki azim kâr ve günahlardaki büyük hasareti açıklar.', date: '1926' },
+  { id: 'soz-4', book: 'Sözler', number: '4. Söz', spokenNum: 'Dördüncü Söz', name: '', topic: 'Namaz kılmanın kıymet ve ehemmiyeti ve kılmamanın zararı.', date: '1926' },
+  { id: 'soz-5', book: 'Sözler', number: '5. Söz', spokenNum: 'Beşinci Söz', name: '', topic: 'Namaz kılmanın ve kebairi terk etmenin insanın en mühim vazifesi olduğu.', date: '1926' },
+  { id: 'soz-6', book: 'Sözler', number: '6. Söz', spokenNum: 'Altıncı Söz', name: '', topic: "Nefis ve malını Allah'a satmaktaki çok kârlı ticaret.", date: '1926' },
+  { id: 'soz-7', book: 'Sözler', number: '7. Söz', spokenNum: 'Yedinci Söz', name: '', topic: "Allah'a ve ahirete imanın bu dünya saadeti için elzem olduğu.", date: '1926' },
+  { id: 'soz-8', book: 'Sözler', number: '8. Söz', spokenNum: 'Sekizinci Söz', name: '', topic: 'Dinsizliğin insanı nasıl bedbaht kıldığı.', date: '1926' },
+  { id: 'soz-9', book: 'Sözler', number: '9. Söz', spokenNum: 'Dokuzuncu Söz', name: '', topic: 'Namazların beş vakte tahsisinin hikmeti 5 nükteyle izah edilmiştir.', date: '1926' },
+  { id: 'soz-10', book: 'Sözler', number: '10. Söz', spokenNum: 'Onuncu Söz', name: 'Haşir Risalesi', topic: "Kıyamet ve ahiretin geleceğini akli bürhanlarla kat'i ispat eder. Risale-i Nur'un bir güneşidir. Zülfikar mecmuasına alınmıştır.", date: '1928' },
+  { id: 'soz-11', book: 'Sözler', number: '11. Söz', spokenNum: 'On Birinci Söz', name: '', topic: 'Kainatı muntazam bir saray suretinde gösteren Şems Suresini geniş bir temsil ile tefsir eden bu söz Tılsımlar mecmuasına alınmıştır.', date: '' },
+  { id: 'soz-12', book: 'Sözler', number: '12. Söz', spokenNum: 'On İkinci Söz', name: '', topic: "Felsefe hikmeti ile Kur'an hikmetinin müvazenesidir. Zülfikar'dadır.", date: '' },
+  { id: 'soz-13', book: 'Sözler', number: '13. Söz', spokenNum: 'On Üçüncü Söz', name: '', topic: "2 makamdır. 1. makam Kur'an-ı Hakim ile felsefe ilimlerinin hikmetlerinin muvazenesi. 2. makam ise Gençlik Rehberi'dir. Müstakildir.", date: '' },
+  { id: 'soz-14', book: 'Sözler', number: '14. Söz', spokenNum: 'On Dördüncü Söz', name: '', topic: "Kur'an ve hadisin, yerlerin göklerin 6 günde yaratılması, kırk bin başlı meleklerin hakikati, Cenab-ı Hakk'ın ben-i Ademe karşı bir derece şikayetlerinin hikmeti gibi numuneleri izah eden beş meseledir.", date: '1933' },
+  { id: 'soz-15', book: 'Sözler', number: '15. Söz', spokenNum: 'On Beşinci Söz', name: '', topic: 'Melaike ile şeytanların çarpışmalarına dair âyâtın yedi basamak ile tefsiridir.', date: '' },
+  { id: 'soz-16', book: 'Sözler', number: '16. Söz', spokenNum: 'On Altıncı Söz', name: '', topic: "Akla zahiren zıt gelen bazı hakikatlerin aklı teslime sevk edecek bir tarzda izahlarıdır. Tılsımlar'dadır.", date: '' },
+  { id: 'soz-17', book: 'Sözler', number: '17. Söz', spokenNum: 'On Yedinci Söz', name: '', topic: "Bu söz 2 makam ve 1 zeylden ibarettir. Kahhar ve Meyyit gibi isimlerin rahmetin vüs'atine mani olmadığı ve bazı manzum parçaları içerir.", date: '' },
+  { id: 'soz-18', book: 'Sözler', number: '18. Söz', spokenNum: 'On Sekizinci Söz', name: '', topic: "2 makamdır. 1. makam hodbin nefse vurulan sille-i te'dip, her şeyin yaratılmasını güzel kıldı manasındaki ayetin tefsiri ve Risalet-i Ahmediyeye kuvvetli bir delildir. 2. makam henüz telif edilmemiştir.", date: '1927' },
+  { id: 'soz-19', book: 'Sözler', number: '19. Söz', spokenNum: 'On Dokuzuncu Söz', name: 'Reşhalar Risalesi', topic: "Risalet-i Ahmediyeyi 14 reşhayla ispat eden risaledir. Zülfikar'dadır.", date: '' },
+  { id: 'soz-20', book: 'Sözler', number: '20. Söz', spokenNum: 'Yirminci Söz', name: '', topic: "Kur'an'a dairdir. 2 makamdır. 1. makam Bakara Suresinin başında zikredilen üç meseleye dairdir. 2. makam mucizat-ı enbiya yüzünde parlayan Kur'an'ın icazlı bir lemasıdır. Zülfikar'dadır.", date: '1. Makam 1930, 2. Makam 1926' },
+  { id: 'soz-21', book: 'Sözler', number: '21. Söz', spokenNum: 'Yirmi Birinci Söz', name: '', topic: '2 makamdır. 1. makam namazın kıymet ve faidesine dair beş ikazdır. 2. makam vesvese bahsi olup şeytanın vesveselerini iptal eder.', date: '1926' },
+  { id: 'soz-22', book: 'Sözler', number: '22. Söz', spokenNum: 'Yirmi İkinci Söz', name: '', topic: 'Tevhid-i hakikiye dairdir. 2 makamdır. 1. makam Asa-yı Musa, 2. makam ise Tılsımlar mecmuasına alınmıştır.', date: '1926' },
+  { id: 'soz-23', book: 'Sözler', number: '23. Söz', spokenNum: 'Yirmi Üçüncü Söz', name: '', topic: '2 mebhastir. 1. mebhas imanın binler mehasininden beşini izah eder. 2. mebhas insanın saadet ve şekavetine dair beş nükteyi ele alır.', date: '1929' },
+  { id: 'soz-24', book: 'Sözler', number: '24. Söz', spokenNum: 'Yirmi Dördüncü Söz', name: '', topic: '5 daldır. Cenab-ı Hak tek olduğu halde birçok esmasının bulunması, bazı hadislere gelen evhamı reddeden on iki kaide, melaike, insan, hayvanat ve nebatatın farklı ibadet ve ücretleri gibi konuları ele alır.', date: '' },
+  { id: 'soz-25', book: 'Sözler', number: '25. Söz', spokenNum: 'Yirmi Beşinci Söz', name: '', topic: "Kur'an-ı Kerim'in kırk vech-i icazını beyan ve tefsir eder. Risale-i Nur'un güneşi olan bu risale Zülfikar'dadır.", date: '1927' },
+  { id: 'soz-26', book: 'Sözler', number: '26. Söz', spokenNum: 'Yirmi Altıncı Söz', name: 'Kader Risalesi', topic: 'Kader risalesi olup Tılsımlar mecmuasına alınmıştır.', date: '' },
+  { id: 'soz-27', book: 'Sözler', number: '27. Söz', spokenNum: 'Yirmi Yedinci Söz', name: 'İctihat Risalesi', topic: 'Bu zamanda ictihat kapısından girmeye 6 mani olduğunu beyan eder. Hatimede ise mezheplerin ortaya çıkmasının hikmeti zikredilmiştir.', date: '1929' },
+  { id: 'soz-28', book: 'Sözler', number: '28. Söz', spokenNum: 'Yirmi Sekizinci Söz', name: 'Cennet ve La Siyyemalar Risalesi', topic: "2 makamdır. 1. makam cennet hakkında bir kısım suallere cevaplardır. 2. makam haşre dair 'La Siyyemalar' risalesi olup Mesnevi-i Nuriye'dedir.", date: '1928' },
+  { id: 'soz-29', book: 'Sözler', number: '29. Söz', spokenNum: 'Yirmi Dokuzuncu Söz', name: 'Melaike ve Beka-yı Ruh Bahsi', topic: 'Melaike, beka-yı ruh ve haşre dairdir. 2 maksat 1 mukaddimeden ibarettir. Mukaddime hakikat ve hikmetin melaikenin varlığını iktiza etmesinden, 1. maksat melaikenin varlığının ispatından, 2. maksat ise kıyamet ve ahiret hayatının ispatından bahseder.', date: '1928-1930' },
+  { id: 'soz-30', book: 'Sözler', number: '30. Söz', spokenNum: 'Otuzuncu Söz', name: 'Ene ve Zerre Risalesi', topic: '2 maksattır. 1. maksat enenin mahiyet ve vazifesinden bahseder. 2. maksat ise tahavvülat-ı zerratın tılsımını keşfeder.', date: '1928-1930' },
+  { id: 'soz-31', book: 'Sözler', number: '31. Söz', spokenNum: 'Otuz Birinci Söz', name: 'Miraç Risalesi', topic: "Mirac-ı Ahmediyyeyi kat'i delillerle ispat eder. 4 esastır. 1. esas miracın lüzumu, 2. esas miracın hakikati, 3. esas miracın hikmeti ve 4. esas miracın semeratından ve faidelerinden bahseder.", date: '1928-1930' },
+  { id: 'soz-32', book: 'Sözler', number: '32. Söz', spokenNum: 'Otuz İkinci Söz', name: '', topic: '3 mevkiftir. 1. mevkif kainatta zerre kadar şirke yer olmadığı, 2. mevkif ehadiyyet ve vahidiyyet sırrına dair 3 suale cevap, 3. mevkif ise iki mebhastir.', date: '1928-1930' },
+  { id: 'soz-33', book: 'Sözler', number: '33. Söz', spokenNum: 'Otuz Üçüncü Söz', name: 'Mektubat ve Lemaat Risalesi', topic: 'Mektubat mecmuası olup müstakil olarak telif edilmiştir. Aynı zamanda bu söz Lemaat risalesidir (33 Pencereler risalesi ile bağlantılı).', date: '1928-1930' },
+
+  // -------------------- MEKTUBAT (1 - 33 + MÜNAZARAT + HUTBE-İ ŞAMİYE) --------------------
+  { id: 'mek-1', book: 'Mektubat', number: '1. Mektup', spokenNum: 'Birinci Mektup', name: '', topic: "Hazret-i Hızır'ın hayatta olup olmadığı, ölümün nimet ve mahluk olduğu, cehennemin yeri ve aşk-ı mecazinin aşk-ı hakikiye inkılabı gibi dört suale cevaptır.", date: '1929' },
+  { id: 'mek-2', book: 'Mektubat', number: '2. Mektup', spokenNum: 'İkinci Mektup', name: '', topic: 'Üstad Hazretlerinin hediye kabul etmemesinin sebepleri.', date: '1930' },
+  { id: 'mek-3', book: 'Mektubat', number: '3. Mektup', spokenNum: 'Üçüncü Mektup', name: '', topic: 'Yıldızlara, kamere ait ayetlerin nurları, küre-i arz ahalisinin mahşer yerine nasıl boşaltılacağı ve tevhiddeki kolaylık ve şirkteki zorluk.', date: '1930' },
+  { id: 'mek-4', book: 'Mektubat', number: '4. Mektup', spokenNum: 'Dördüncü Mektup', name: '', topic: "Risale-i Nur'un mazhar olduğu isimler ve Risale-i Nur mesleğinin bazı esasları.", date: '1930' },
+  { id: 'mek-5', book: 'Mektubat', number: '5. Mektup', spokenNum: 'Beşinci Mektup', name: '', topic: "Velayetin 3 kısım olduğu ve iman hakikatlerinin inkişafının Risale-i Nur ile daha kısa bir zamanda olabileceği.", date: '1930' },
+  { id: 'mek-6', book: 'Mektubat', number: '6. Mektup', spokenNum: 'Altıncı Mektup', name: '', topic: "Üstad Hazretlerini saran 5 çeşit gurbetlere mukabil Kur'an ve imandan gelen teselliler.", date: '1930' },
+  { id: 'mek-7', book: 'Mektubat', number: '7. Mektup', spokenNum: 'Yedinci Mektup', name: '', topic: "Resulullah (s.a.v.)'in çok evliliğinin hikmetleri.", date: '' },
+  { id: 'mek-8', book: 'Mektubat', number: '8. Mektup', spokenNum: 'Sekizinci Mektup', name: '', topic: "Hz. Yakub'un (a.s.) Hz. Yusuf'a olan şiddetli hissiyatının sırrı ve aşk ve şefkat mukayesesi.", date: '' },
+  { id: 'mek-9', book: 'Mektubat', number: '9. Mektup', spokenNum: 'Dokuzuncu Mektup', name: '', topic: 'Keramet ve ikramın farkı, hislerin mecazi ve hakiki vecihleri ve İslam ve imanın farkı.', date: '1930' },
+  { id: 'mek-10', book: 'Mektubat', number: '10. Mektup', spokenNum: 'Onuncu Mektup', name: '', topic: 'İmam-ı Mübin ve Kitab-ı Mübinin farkı ve haşir meydanının nerede kurulacağı.', date: '' },
+  { id: 'mek-11', book: 'Mektubat', number: '11. Mektup', spokenNum: 'On Birinci Mektup', name: '', topic: "Vesvese, Kur'an'ın kız kardeşe yarı hisse vermesinin hikmeti ve mimsiz medeniyetin valideye miras vermemesinin zulüm olduğu mevzularını ele alır.", date: '' },
+  { id: 'mek-12', book: 'Mektubat', number: '12. Mektup', spokenNum: 'On İkinci Mektup', name: '', topic: "Adem (a.s.)'ın cennetten çıkarılmasının hikmeti, şeytanları ve şerleri yaratmanın şer olmadığı ve masumlara musibet gelmesinin Adil-i Mutlak'ın müsaadesinin hikmeti.", date: '' },
+  { id: 'mek-13', book: 'Mektubat', number: '13. Mektup', spokenNum: 'On Üçüncü Mektup', name: '', topic: 'Üstadın hali ve istirahati hakkında beyanları, neden izin vesikası almadığının sebebi ve dünya siyasetine lakaytlığının sebebi.', date: '1929' },
+  { id: 'mek-14', book: 'Mektubat', number: '14. Mektup', spokenNum: 'On Dördüncü Mektup', name: '', topic: 'Henüz telif edilmemiştir.', date: '' },
+  { id: 'mek-15', book: 'Mektubat', number: '15. Mektup', spokenNum: 'On Beşinci Mektup', name: '', topic: 'Sahabelerin müfsitleri velayetleriyle sezememeleri, Hz. Ali zamanındaki muharebelerin mahiyeti gibi beş suale cevaptır.', date: '' },
+  { id: 'mek-16', book: 'Mektubat', number: '16. Mektup', spokenNum: 'On Altıncı Mektup', name: '', topic: 'Hz. Üstad hakkında "Ne için siyasetten çekildin?", "Sana gelen sıkıntılara nasıl tahammül ediyorsun?" gibi evhamlı sorulara cevaplardır. 5 noktadır.', date: '1930-1931' },
+  { id: 'mek-17', book: 'Mektubat', number: '17. Mektup', spokenNum: 'On Yedinci Mektup', name: 'Çocuk Taziyenamesi', topic: "Çocuk taziyenamesi olup 25. Lema'nın zeyli olmuştur. Lemalar'dadır.", date: '1930' },
+  { id: 'mek-18', book: 'Mektubat', number: '18. Mektup', spokenNum: 'On Sekizinci Mektup', name: '', topic: 'Evliyanın keşiflerinin hilaf-ı vaki çıkmasının hikmeti, vahdet-ül vücut ve sahabelerin mesleklerinin mukayesesi ve kainatta cereyan eden olayların sırları.', date: '' },
+  { id: 'mek-19', book: 'Mektubat', number: '19. Mektup', spokenNum: 'On Dokuzuncu Mektup', name: 'Mucizat-ı Ahmediye', topic: 'Mucizat-ı Ahmediye risalesi olup Zülfikar mecmuasındadır.', date: '1929' },
+  { id: 'mek-20', book: 'Mektubat', number: '20. Mektup', spokenNum: 'Yirminci Mektup', name: '', topic: '2 makamdır. 1. makam 11 kelime-i tevhidin müjdelerinden, 2. makam ise 11 kelam-ı tevhidiyenin 11 bürhanından bahseder.', date: '1928' },
+  { id: 'mek-21', book: 'Mektubat', number: '21. Mektup', spokenNum: 'Yirmi Birinci Mektup', name: '', topic: "İhtiyar ana babaya şefkat hakkındadır. 26. Lema'nın zeylidir.", date: '' },
+  { id: 'mek-22', book: 'Mektubat', number: '22. Mektup', spokenNum: 'Yirmi İkinci Mektup', name: '', topic: 'Uhuvvet, muhabbet, hırs ve gıybet hakkındadır.', date: '' },
+  { id: 'mek-23', book: 'Mektubat', number: '23. Mektup', spokenNum: 'Yirmi Üçüncü Mektup', name: '', topic: 'Müminin mümine duası nasıldır?, Peygamberimiz (s.a.v.) nübüvvetten evvel nasıl ibadet ederdi? gibi sorulara cevaplardır.', date: '1933' },
+  { id: 'mek-24', book: 'Mektubat', number: '24. Mektup', spokenNum: 'Yirmi Dördüncü Mektup', name: '', topic: 'Kainattaki daimi faaliyetin sebeplerini gösteren beş remiz ve işaret olup Tılsımlar mecmuasına alınmıştır. Bu mektubun zeyli duanın ehemmiyeti hakkındadır.', date: '1928' },
+  { id: 'mek-25', book: 'Mektubat', number: '25. Mektup', spokenNum: 'Yirmi Beşinci Mektup', name: '', topic: 'Telif edilmemiştir.', date: '' },
+  { id: 'mek-26', book: 'Mektubat', number: '26. Mektup', spokenNum: 'Yirmi Altıncı Mektup', name: '', topic: '1. mebhas şeytanla münazara bahsidir. 2. mebhas Üstadın üç farklı şahsiyetidir. 3. mebhas milliyetçilik bahsidir. 4. mebhas ise 10 meseledir.', date: '1932' },
+  { id: 'mek-27', book: 'Mektubat', number: '27. Mektup', spokenNum: 'Yirmi Yedinci Mektup', name: 'Lahikalar', topic: 'Barla, Kastamonu ve Emirdağ lahikalarıdır. Ayrı telif edilmiştir.', date: '1929-1960' },
+  { id: 'mek-fihriste', book: 'Mektubat', number: 'Fihriste-i Mektubat', spokenNum: 'Fihriste-i Mektubat', name: 'Fihriste-i Mektubat', topic: 'Hz. Üstadın bu mektuplara hülasa nevinden yazdığı bir fihristtir.', date: '' },
+  { id: 'mek-28', book: 'Mektubat', number: '28. Mektup', spokenNum: 'Yirmi Sekizinci Mektup', name: '', topic: "Rüya-yı sadıkanın hakikati, Hz. Musa (a.s.)'ın Azrail (a.s.)'a tokat vurduğuna dair hadisin izahı gibi sekiz meseleyi ele alan mektuptur.", date: '1931-1933' },
+  { id: 'mek-29', book: 'Mektubat', number: '29. Mektup', spokenNum: 'Yirmi Dokuzuncu Mektup', name: '', topic: "9 kısımdan oluşur. Kur'an'a dair dokuz nükte, Ramazan risalesi, tevafuklu Kur'an'ın yazılması, Hücumat-ı Sitte, Rümuzat-ı Semaniye ve Telvihat-ı Tis'a gibi mevzuları ele alan mektuptur.", date: '1934' },
+  { id: 'mek-30', book: 'Mektubat', number: '30. Mektup', spokenNum: 'Otuzuncu Mektup', name: 'İşarat-ül İcaz', topic: 'İşarat-ül İcaz tefsiri olup müstakil olarak neşredilmiştir.', date: '1916' },
+  { id: 'mek-31', book: 'Mektubat', number: '31. Mektup', spokenNum: 'Otuz Birinci Mektup', name: 'Lemalar', topic: 'Lemalar mecmuası olup müstakil olarak neşredilmiştir.', date: '' },
+  { id: 'mek-32', book: 'Mektubat', number: '32. Mektup', spokenNum: 'Otuz İkinci Mektup', name: 'Lemaat Risalesi', topic: 'Lemaat risalesi olup Sözler mecmuasının ahirinde neşredilmiştir.', date: '1921' },
+  { id: 'mek-33', book: 'Mektubat', number: '33. Mektup', spokenNum: 'Otuz Üçüncü Mektup', name: 'Pencereler Risalesi', topic: '33. Söz olan 33 pencereli Pencereler risalesidir. Tevhide dairdir.', date: '1929' },
+  { id: 'mek-munazarat', book: 'Mektubat', number: 'Münazarat', spokenNum: 'Münazarat', name: 'Münazarat', topic: "Meşrutiyet-i meşruayı aşiretlere bildirmek ve kabul ettirmek için soru cevap tarzında 1911 yılında İstanbul'da tab edilen bir eserdir.", date: '1911' },
+  { id: 'mek-hutbe', book: 'Mektubat', number: 'Hutbe-i Şamiye', spokenNum: 'Hutbe-i Şamiye', name: 'Hutbe-i Şamiye', topic: "Alem-i İslam'ı Avrupa'dan geri bırakan 6 hastalık ve o hastalıkların ilacı olan 6 kelimedir.", date: '1911' },
+
+  // -------------------- LEMALAR (1 - 33) --------------------
+  { id: 'lem-1', book: 'Lemalar', number: '1. Lema', spokenNum: 'Birinci Lema', name: '', topic: "Yunus (a.s.)'ın kıssasının ve münacatının günümüze bakan yönü.", date: '1932' },
+  { id: 'lem-2', book: 'Lemalar', number: '2. Lema', spokenNum: 'İkinci Lema', name: '', topic: "Eyüb (a.s.)'ın kıssasının ve münacatının günümüze bakan yönü.", date: '1932' },
+  { id: 'lem-3', book: 'Lemalar', number: '3. Lema', spokenNum: 'Üçüncü Lema', name: '', topic: 'Ya Baki Entel Baki cümlesinin hakikati.', date: '1932' },
+  { id: 'lem-4', book: 'Lemalar', number: '4. Lema', spokenNum: 'Dördüncü Lema', name: 'Minhacüs Sünne', topic: "Peygamberimizin (s.a.v.) ümmetiyle olan münasebeti ve Şia bahsi.", date: '1932' },
+  { id: 'lem-5', book: 'Lemalar', number: '5. Lema', spokenNum: 'Beşinci Lema', name: '', topic: 'Hasbünallahi ve nimel vekil ayetinin mühim bir nüktesidir. 4. Şuadır.', date: '' },
+  { id: 'lem-6', book: 'Lemalar', number: '6. Lema', spokenNum: 'Altıncı Lema', name: '', topic: 'La havle vela kuvvete... ayetinin tefsiridir. Hakikatten ziyade zevke hitap ettiğinden yazılmadı.', date: '' },
+  { id: 'lem-7', book: 'Lemalar', number: '7. Lema', spokenNum: 'Yedinci Lema', name: '', topic: 'Fetih Suresi son ayetlerin gaybi işaretleri.', date: '1932' },
+  { id: 'lem-8', book: 'Lemalar', number: '8. Lema', spokenNum: 'Sekizinci Lema', name: 'Keramet-i Gavsiye', topic: 'Keramet-i Gavsiye risalesidir. Sikke-i Tasdiktedir.', date: '1933' },
+  { id: 'lem-9', book: 'Lemalar', number: '9. Lema', spokenNum: 'Dokuzuncu Lema', name: '', topic: "Resulullah'ın (s.a.v.) iki âli olduğu, vahdetül vücut meselesi, ilm-i cifir, İsa (a.s.)'ın babasız dünyaya gelişi, hınzır etinin haramiyeti ve Muhyiddin Arabi gibi zatların vahdetül vücut fikrine girmeleri.", date: '1932' },
+  { id: 'lem-10', book: 'Lemalar', number: '10. Lema', spokenNum: 'Onuncu Lema', name: 'Şefkat Tokatları', topic: "Kur'an hizmetkarlarının yaptıkları hatalara mukabil yedikleri şefkat tokatlarıdır.", date: '1934' },
+  { id: 'lem-11', book: 'Lemalar', number: '11. Lema', spokenNum: 'On Birinci Lema', name: 'Mikatüs Sünne', topic: '11 nükteden oluşan ve sünnet-i seniyyeye ittibaın ehemmiyetini arzeden risaledir.', date: '1933' },
+  { id: 'lem-12', book: 'Lemalar', number: '12. Lema', spokenNum: 'On İkinci Lema', name: '', topic: "2 nüktedir. 1. nükte rızkın Allah'ın teahhüdünde olduğu ve imkanın envaından bahseder. 2. nükte ise arzın yedi kat sema gibi yaratılması ve yedi kat tabakanın izahından bahseder.", date: '1934' },
+  { id: 'lem-13', book: 'Lemalar', number: '13. Lema', spokenNum: 'On Üçüncü Lema', name: 'Hikmet-ül İstiaze', topic: 'Şeytandan istiazenin sırrını şerh eder. Akla tahattur eden şeytan ile alakalı mühim suallere 13 işaretle cevaplar verir.', date: '' },
+  { id: 'lem-14', book: 'Lemalar', number: '14. Lema', spokenNum: 'On Dördüncü Lema', name: '', topic: '2 makamdır. 1. makam dünya öküz ve balık üzerindedir hadisinden ve aba ehlinden, 2. makam ise besmelenin 6 sırrından bahseder.', date: '1934' },
+  { id: 'lem-15', book: 'Lemalar', number: '15. Lema', spokenNum: 'On Beşinci Lema', name: 'Fihrist Risalesi', topic: 'Fihrist risalesi olup müstakil bir eserdir.', date: '' },
+  { id: 'lem-16', book: 'Lemalar', number: '16. Lema', spokenNum: 'On Altıncı Lema', name: '', topic: 'Bazı gaybi haberlerin neden zuhur etmediği, neden Üstadımızın harp aleyhinde bulunduğu ve siyasete ilişmediği gibi merak-aver bazı suallere cevaplardır.', date: '1934' },
+  { id: 'lem-17', book: 'Lemalar', number: '17. Lema', spokenNum: 'On Yedinci Lema', name: 'Notalar Risalesi', topic: 'Fani şeylere kalp bağlamak, tevazu ve tekebbür, haşirde herkesin aynıyla ihya edileceği, çalışmakta lezzetin tembellikte elemin olduğu gibi 17 notadan oluşan bir eserdir.', date: '1933' },
+  { id: 'lem-18', book: 'Lemalar', number: '18. Lema', spokenNum: 'On Sekizinci Lema', name: 'Keramet-i Aleviye', topic: 'Keramet-i Aleviye risalesidir. Sikke-i Tasdiktedir.', date: '1934' },
+  { id: 'lem-19', book: 'Lemalar', number: '19. Lema', spokenNum: 'On Dokuzuncu Lema', name: 'İktisat Risalesi', topic: 'İktisadın hikmetleri, israfın maddi manevi zararlarını 7 nükteyle izah ediyor.', date: '1934' },
+  { id: 'lem-20', book: 'Lemalar', number: '20. Lema', spokenNum: 'Yirminci Lema', name: 'İhlas Risalesi', topic: 'Neden ehl-i dalalet rekabetsiz ittifak ettikleri halde ehl-i din ittifak edemiyor sualine 7 sebeple cevaptır.', date: '1934' },
+  { id: 'lem-21', book: 'Lemalar', number: '21. Lema', spokenNum: 'Yirmi Birinci Lema', name: 'İhlas Risalesi', topic: 'İhlasın ehemmiyetinden, ihlası muhafaza etmenin 4 düsturundan ve ihlası kıran 3 maniden bahseder.', date: '1934' },
+  { id: 'lem-22', book: 'Lemalar', number: '22. Lema', spokenNum: 'Yirmi İkinci Lema', name: 'İşaret-üs Selase', topic: 'Ehl-i dalaletin Üstadımıza neden karıştığı, mutlak müsavat yerine müsavat-ı hukuk fikri ve inziva ile neden kanunlardan kurtulduğunu anlatır.', date: '1934' },
+  { id: 'lem-23', book: 'Lemalar', number: '23. Lema', spokenNum: 'Yirmi Üçüncü Lema', name: 'Tabiat Risalesi', topic: 'Eşyanın yaratılmasında ne sebeplerin ne kendi kendine olabilmesinin ne de tabiatın iktiza etmesinin mümkün olmadığını muhalleriyle beraber izah eder.', date: '' },
+  { id: 'lem-24', book: 'Lemalar', number: '24. Lema', spokenNum: 'Yirmi Dördüncü Lema', name: 'Tesettür Risalesi', topic: 'Tesettürün zaruri ve fıtri olduğunu 4 hikmetle anlatır.', date: '1934' },
+  { id: 'lem-25', book: 'Lemalar', number: '25. Lema', spokenNum: 'Yirmi Beşinci Lema', name: 'Hastalar Risalesi', topic: 'Hastalara bir nevi teselli ve deva olabilecek 25 devadan oluşan risaledir.', date: '1934' },
+  { id: 'lem-26', book: 'Lemalar', number: '26. Lema', spokenNum: 'Yirmi Altıncı Lema', name: 'İhtiyarlar Risalesi', topic: 'İhtiyarlara teselli mahiyetinde 16 recadan oluşur.', date: '1934' },
+  { id: 'lem-27', book: 'Lemalar', number: '27. Lema', spokenNum: 'Yirmi Yedinci Lema', name: 'Eskişehir Müdafaası', topic: 'Eskişehir mahkeme müdafaası olup Tarihçe-i Hayattadır.', date: '1935' },
+  { id: 'lem-28', book: 'Lemalar', number: '28. Lema', spokenNum: 'Yirmi Sekizinci Lema', name: '', topic: 'Eskişehir hapsinde kardeşlerin tesellisi için yazılan 28 kısa fıkradan oluşur.', date: '1935' },
+  { id: 'lem-29', book: 'Lemalar', number: '29. Lema', spokenNum: 'Yirmi Dokuzuncu Lema', name: '', topic: 'Sübhanallah, Elhamdülillah, Allahüekber gibi cümlelerin Arabi ibarelerle tefsiridir.', date: '1935' },
+  { id: 'lem-30', book: 'Lemalar', number: '30. Lema', spokenNum: 'Otuzuncu Lema', name: 'Esma-yı Sitte', topic: "Cenab-ı Hakk'ın Ferd, Hay, Kayyum, Hakem, Adl ve Kuddüs isimlerinin altı nüktesini beyan eder.", date: '1935' },
+  { id: 'lem-31', book: 'Lemalar', number: '31. Lema', spokenNum: 'Otuz Birinci Lema', name: 'Şualar Mecmuası', topic: 'Şualar Mecmuası.', date: '1936' },
+  { id: 'lem-32', book: 'Lemalar', number: '32. Lema', spokenNum: 'Otuz İkinci Lema', name: 'Lemaat Risalesi', topic: "Lemaat risalesi olup Sözler'in sonundadır.", date: '' },
+  { id: 'lem-33', book: 'Lemalar', number: '33. Lema', spokenNum: 'Otuz Üçüncü Lema', name: 'Mesnevi-i Nuriye', topic: 'Mesnevi-i Nuriye Mecmuası.', date: '1921' },
+
+  // -------------------- ŞUALAR (1 - 15) --------------------
+  { id: 'sua-1', book: 'Şualar', number: '1. Şua', spokenNum: 'Birinci Şua', name: 'İşarat-ı Kuraniye', topic: "Risale-i Nur'un makbuliyetine imza basan 33 ayetin işaretleridir.", date: '1936' },
+  { id: 'sua-2', book: 'Şualar', number: '2. Şua', spokenNum: 'İkinci Şua', name: '', topic: '3 makamdan oluşur. Tevhidin üç meyvesi, tevhidin üç muktezisi ve tevhidin üç alamet ve hüccetini ele alır.', date: '1936' },
+  { id: 'sua-3', book: 'Şualar', number: '3. Şua', spokenNum: 'Üçüncü Şua', name: 'Münacat Risalesi', topic: 'Bu risale hem vücub-u vücut, hem vahdet, hem ehadiyet gibi mühim esasat-ı imaniyeyi harika bir icaz içinde ispat eder.', date: '1937' },
+  { id: 'sua-4', book: 'Şualar', number: '4. Şua', spokenNum: 'Dördüncü Şua', name: 'Risale-i Hasbiyye', topic: 'Bu risale "Hasbünallahu ve nimel vekil" ayetinin mühim bir nüktesini 6 mertebede beyan eder.', date: '1938' },
+  { id: 'sua-5', book: 'Şualar', number: '5. Şua', spokenNum: 'Beşinci Şua', name: '', topic: 'Kıyamet alametlerine ve ahir zamanda vukua gelecek hadisata dair bir kısım rivayetlerin izahları olup bir mukaddime ve 23 meseleden oluşur.', date: '1938' },
+  { id: 'sua-6', book: 'Şualar', number: '6. Şua', spokenNum: 'Altıncı Şua', name: '', topic: '2 nüktedir. 1. nükte Ettehiyyatünün mübarek kelimatının manaları, 2. nükte ise teşehhütteki salavatlara dairdir.', date: '' },
+  { id: 'sua-7', book: 'Şualar', number: '7. Şua', spokenNum: 'Yedinci Şua', name: 'Ayetel Kübra', topic: 'Kainattan Hâlıkı soran bir seyyahın müşahedatı olup bir mukaddime ve iki makamdır.', date: '1938' },
+  { id: 'sua-8', book: 'Şualar', number: '8. Şua', spokenNum: 'Sekizinci Şua', name: '3. Keramat-ı Aleviye', topic: "İmam Ali (r.a.)'ın Celcelutiye kasidesinde Risale-i Nur'a ve bir kısım risalelere olan işaratını beyan eder. Sikke-i Tasdik-i Gaybi mecmuasındadır.", date: '1942' },
+  { id: 'sua-9', book: 'Şualar', number: '9. Şua', spokenNum: 'Dokuzuncu Şua', name: 'Mukaddime-i Haşriye', topic: '1. nokta ahiret inancının hem hayat-ı şahsiyye hem hayat-ı ictimaiyenin saadet ve kemalinin esası olduğunun delilleri, 2. nokta ise sair iman erkanının haşir ve ahiret akidesine delalet ve şehadetleri.', date: '1940' },
+  { id: 'sua-10', book: 'Şualar', number: '10. Şua', spokenNum: 'Onuncu Şua', name: 'Fihrist', topic: "15. Lema'dan sonraki risalelerin fihristi olup Fihrist mecmuasında neşredilmiştir.", date: '' },
+  { id: 'sua-11', book: 'Şualar', number: '11. Şua', spokenNum: 'On Birinci Şua', name: 'Meyve Risalesi', topic: '11 meseledir. Her 24 saatten birini namaza sarf etmenin ehemmiyeti, dalalet ile hidayetin bu dünyada verdikleri neticeler ve gençliği iffetle hayrata sarf etmenin gerekliliği gibi mevzuları ele alır.', date: '1943-1944' },
+  { id: 'sua-12', book: 'Şualar', number: '12. Şua', spokenNum: 'On İkinci Şua', name: 'Denizli Müdafaası', topic: 'Denizli mahkemesi müdafaanamesidir.', date: '1944' },
+  { id: 'sua-13', book: 'Şualar', number: '13. Şua', spokenNum: 'On Üçüncü Şua', name: 'Isparta ve Denizli Mektupları', topic: 'Isparta ve Denizli hapsi mektupları.', date: '1943-1944' },
+  { id: 'sua-14', book: 'Şualar', number: '14. Şua', spokenNum: 'On Dördüncü Şua', name: 'Afyon Müdafaası ve Mektuplar', topic: 'Afyon mahkemesi müdafaatı ve talebelere yazılan küçük mektuplar.', date: '1948-1949' },
+  { id: 'sua-15', book: 'Şualar', number: '15. Şua', spokenNum: 'On Beşinci Şua', name: 'Elhüccetüz Zehra', topic: 'Bir mukaddime ve 2 makamdır. Mukaddime Afyon hapsi hakkındadır. 1. makam 11 kelime-i tevhidin imani hüccetleri ve Fatiha Suresinin bir tefsiri ve imanın hüccetlerine işaretleri gibi 3 mevzuyu ele alır. 2. makam ise Ettehiyyatünün mübarek kelimatının izahları ve Kudret-i İlahiyyeye dair 9 basamak gibi muhtelif meseleleri havidir.', date: '1949' }
+];
+
+window.FIHRIST_DATA = RAW_FIHRIST_DATA.map((item) => ({
+  ...item,
+  audioSrc: `./audio/${item.id}.mp3`
+}));
+
+window.BOOKS = ['Tümü', 'Sözler', 'Mektubat', 'Lemalar', 'Şualar'];
+
+window.BOOK_THEMES = {
+  'Sözler': {
+    bg: 'bg-rose-900',
+    lightBg: 'bg-rose-50',
+    border: 'border-rose-200',
+    text: 'text-rose-900',
+    badge: 'bg-rose-100 text-rose-800 border-rose-300',
+    accent: '#881337'
+  },
+  'Mektubat': {
+    bg: 'bg-emerald-900',
+    lightBg: 'bg-emerald-50',
+    border: 'border-emerald-200',
+    text: 'text-emerald-900',
+    badge: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    accent: '#064e3b'
+  },
+  'Lemalar': {
+    bg: 'bg-amber-800',
+    lightBg: 'bg-amber-50',
+    border: 'border-amber-200',
+    text: 'text-amber-900',
+    badge: 'bg-amber-100 text-amber-800 border-amber-300',
+    accent: '#92400e'
+  },
+  'Şualar': {
+    bg: 'bg-indigo-900',
+    lightBg: 'bg-indigo-50',
+    border: 'border-indigo-200',
+    text: 'text-indigo-900',
+    badge: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+    accent: '#312e81'
+  }
+};
+
+window.DEFAULT_STATE = {
+  masteryMap: {},
+  stats: {
+    totalAnswered: 0,
+    totalCorrect: 0,
+    streak: 0,
+    bestStreak: 0
+  }
+};
