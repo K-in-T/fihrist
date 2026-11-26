@@ -278,7 +278,7 @@ window.AudioListenPhase = function AudioListenPhase({ items, selectedBook }) {
           <div className="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-stone-500">Hız:</span>
-              {[0.85, 1.0, 1.15, 1.3].map((r) => (
+              {[1.0, 1.5, 2.0].map((r) => (
                 <button
                   key={r}
                   onClick={() => setRate(r)}
