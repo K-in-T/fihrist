@@ -11,7 +11,7 @@ window.PracticePhase = function PracticePhase({
   onRecordProgress
 }) {
   const modes = [
-    { id: 'mcq', label: 'Çoktan Seçmeli', icon: 'help-circle', desc: 'Konuyu, numarayı veya telif tarihini seçin' },
+    { id: 'mcq', label: 'Çoktan Seçmeli', icon: 'help-circle', desc: 'Konuyu, numarayı, özel ismi veya tarihi seçin' },
     { id: 'tf', label: 'Doğru / Yanlış', icon: 'check-circle-2', desc: 'Konu veya telif tarihi eşleşmesini test edin' },
     { id: 'fill', label: 'Boşluk Doldurma', icon: 'file-text', desc: 'Risale numarasını, özel ismini veya tarihini yazın' },
     { id: 'match', label: 'Eşleştirme Oyunu', icon: 'shuffle', desc: 'Karışık verilen risale numaraları ile konularını eşleştirin' }
@@ -128,8 +128,12 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
     setRecentIds((prev) => [...prev.slice(-8), target.id]);
 
     const availableTypes = ['topicToNumber', 'numberToTopic'];
-    if (target.name) availableTypes.push('nameToNumber');
-    if (target.date) availableTypes.push('numberToDate', 'numberToDate');
+    if (target.spokenNum) availableTypes.push('topicToSpokenNum');
+    if (target.name) {
+      availableTypes.push('nameToNumber', 'numberToName');
+      if (target.spokenNum) availableTypes.push('nameToSpokenNum');
+    }
+    if (target.date) availableTypes.push('numberToDate');
     const qType = availableTypes[Math.floor(Math.random() * availableTypes.length)];
 
     let options = [];
@@ -145,6 +149,41 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
         if (distinctDateItems.length === 3) break;
       }
       options = shuffleArray([target, ...distinctDateItems]);
+    } else if (qType === 'numberToName') {
+      const distinctNameItems = [];
+      const seenNames = new Set([target.name]);
+      const nameCandidates = shuffleArray(
+        allItems.filter((i) => i.id !== target.id && i.name && i.book === target.book)
+      );
+      const fallbackNameCandidates = shuffleArray(
+        allItems.filter((i) => i.id !== target.id && i.name)
+      );
+      for (const cand of [...nameCandidates, ...fallbackNameCandidates]) {
+        if (!seenNames.has(cand.name)) {
+          seenNames.add(cand.name);
+          distinctNameItems.push(cand);
+        }
+        if (distinctNameItems.length === 3) break;
+      }
+      options = shuffleArray([target, ...distinctNameItems]);
+    } else if (qType === 'topicToSpokenNum' || qType === 'nameToSpokenNum') {
+      const distinctSpokenItems = [];
+      const seenSpoken = new Set([target.spokenNum || target.number]);
+      const sameBookSpoken = shuffleArray(
+        allItems.filter((i) => i.id !== target.id && (i.spokenNum || i.number) && i.book === target.book)
+      );
+      const fallbackSpoken = shuffleArray(
+        allItems.filter((i) => i.id !== target.id && (i.spokenNum || i.number))
+      );
+      for (const cand of [...sameBookSpoken, ...fallbackSpoken]) {
+        const label = cand.spokenNum || cand.number;
+        if (!seenSpoken.has(label)) {
+          seenSpoken.add(label);
+          distinctSpokenItems.push(cand);
+        }
+        if (distinctSpokenItems.length === 3) break;
+      }
+      options = shuffleArray([target, ...distinctSpokenItems]);
     } else {
       const sameBookOthers = allItems.filter((i) => i.id !== target.id && i.book === target.book);
       const distractorSource = sameBookOthers.length >= 3 ? sameBookOthers : allItems.filter((i) => i.id !== target.id);
@@ -164,8 +203,16 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
 
   const { target, qType, options } = question;
   const isAnswered = selectedOption !== null;
-  // Özel isim sadece isimden numara sorulduğunda veya cevap verildikten sonra gösterilir
-  const canShowNameInPrompt = qType === 'nameToNumber' || isAnswered;
+
+  // Konu soruluyorsa (numberToTopic, topicToSpokenNum) -> isim (name) gizli kalır
+  // İsim soruluyorsa (nameToNumber, numberToName, nameToSpokenNum) -> konu (topic) gizli kalır
+  // Numara/tarih soruluyorsa -> konu ve isim birlikte verilmez
+  const showNameInPrompt = isAnswered || qType === 'nameToNumber' || qType === 'nameToSpokenNum';
+  const showTopicInPrompt =
+    isAnswered ||
+    qType === 'numberToTopic' ||
+    qType === 'topicToSpokenNum' ||
+    (qType === 'numberToDate' && !target.name);
 
   const handleSelect = (optionItem) => {
     if (isAnswered) return;
@@ -195,6 +242,17 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
           </>
         )}
 
+        {qType === 'topicToSpokenNum' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Aşağıdaki konunun yer aldığı risalenin sözel numarası nedir?
+            </p>
+            <blockquote className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 text-stone-800 font-serif text-base sm:text-lg leading-relaxed">
+              "{target.topic}"
+            </blockquote>
+          </>
+        )}
+
         {qType === 'numberToTopic' && (
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
@@ -202,9 +260,9 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 flex flex-wrap items-center gap-2.5">
               <span className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-                {target.number}
+                {target.spokenNum || target.number}
               </span>
-              {canShowNameInPrompt && target.name && (
+              {showNameInPrompt && target.name && (
                 <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-semibold">
                   {target.name}
                 </span>
@@ -216,13 +274,51 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
           </>
         )}
 
+        {qType === 'numberToName' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Bu risalenin özel ismi aşağıdakilerden hangisidir?
+            </p>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+                  {target.spokenNum || target.number}
+                </span>
+                {target.date && (
+                  <span className="text-xs text-stone-500">({target.date})</span>
+                )}
+              </div>
+              {showTopicInPrompt && (
+                <p className="text-xs sm:text-sm text-stone-600">{target.topic}</p>
+              )}
+            </div>
+          </>
+        )}
+
         {qType === 'nameToNumber' && (
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
               "{target.name}" olarak bilinen risale hangisidir?
             </p>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-2">
               <h3 className="text-2xl font-serif font-bold text-stone-900">{target.name}</h3>
+              {showTopicInPrompt && (
+                <p className="text-xs sm:text-sm text-stone-600">{target.topic}</p>
+              )}
+            </div>
+          </>
+        )}
+
+        {qType === 'nameToSpokenNum' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              "{target.name}" özel ismine sahip risalenin sözel numarası nedir?
+            </p>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-2">
+              <h3 className="text-2xl font-serif font-bold text-stone-900">{target.name}</h3>
+              {showTopicInPrompt && (
+                <p className="text-xs sm:text-sm text-stone-600">{target.topic}</p>
+              )}
             </div>
           </>
         )}
@@ -235,15 +331,17 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
             <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-                  {target.number}
+                  {target.spokenNum || target.number}
                 </span>
-                {canShowNameInPrompt && target.name && (
+                {showNameInPrompt && target.name && (
                   <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-sm font-semibold">
                     {target.name}
                   </span>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-stone-600">{target.topic}</p>
+              {showTopicInPrompt && (
+                <p className="text-xs sm:text-sm text-stone-600">{target.topic}</p>
+              )}
             </div>
           </>
         )}
@@ -253,8 +351,11 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
         {options.map((opt, idx) => {
           const isThisCorrect = opt.id === target.id;
           const isThisSelected = selectedOption === opt.id;
-          // Şıklarda özel ismi sadece kullanıcı cevapladıktan sonra göstererek kopya/ipucunu önle
-          const showOptionName = Boolean(opt.name) && (isAnswered || qType === 'nameToNumber');
+          const showOptionName = Boolean(opt.name) && (qType === 'numberToName' || isAnswered);
+          const optionSpokenLabel =
+            qType === 'topicToSpokenNum' || qType === 'nameToSpokenNum'
+              ? (opt.spokenNum || opt.number)
+              : (opt.spokenNum || opt.number);
 
           let btnStyle = 'bg-white border-stone-200 hover:border-amber-500 hover:bg-amber-50/30 text-stone-800';
           if (isAnswered) {
@@ -280,6 +381,15 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
               <div className="flex-1">
                 {qType === 'numberToTopic' ? (
                   <p className="text-sm leading-relaxed">{opt.topic}</p>
+                ) : qType === 'numberToName' ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-serif font-bold text-base">{opt.name}</span>
+                    {isAnswered && (
+                      <span className="text-xs px-2 py-0.5 rounded bg-stone-100 text-stone-600">
+                        {opt.spokenNum || opt.number}
+                      </span>
+                    )}
+                  </div>
                 ) : qType === 'numberToDate' ? (
                   <div className="flex items-center gap-2">
                     <Icon name="calendar" className="w-4 h-4 text-amber-700" />
@@ -287,7 +397,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-serif font-bold text-base">{opt.number}</span>
+                    <span className="font-serif font-bold text-base">{optionSpokenLabel}</span>
                     {showOptionName && (
                       <span className="text-xs px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-medium">
                         {opt.name}
@@ -308,7 +418,7 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
 
       {isAnswered && (
         <div className="pt-4 border-t border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 animate-fade-in">
-          <div className="text-sm">
+          <div className="text-sm space-y-1">
             {selectedOption === target.id ? (
               <p className="font-bold text-emerald-800 flex items-center gap-1.5">
                 <Icon name="sparkles" className="w-4 h-4" />
@@ -318,13 +428,23 @@ window.MultipleChoiceQuiz = function MultipleChoiceQuiz({ items, allItems, selec
               <p className="font-bold text-rose-800">
                 Doğru Cevap:{' '}
                 <span className="underline">
-                  {qType === 'numberToDate' ? target.date : target.number}
-                </span>{' '}
-                {qType !== 'numberToDate' && target.name ? `(${target.name})` : ''}
+                  {qType === 'numberToDate'
+                    ? target.date
+                    : qType === 'numberToName'
+                    ? target.name
+                    : qType === 'numberToTopic'
+                    ? target.topic
+                    : (target.spokenNum || target.number)}
+                </span>
               </p>
             )}
-            {target.date && qType !== 'numberToDate' && (
-              <p className="text-xs text-stone-500 mt-0.5">Telif Tarihi: {target.date}</p>
+            <p className="text-xs text-stone-600">
+              <strong>{target.spokenNum || target.number}</strong> ({target.number})
+              {target.name ? ` • ${target.name}` : ''}
+              {target.date ? ` • Telif: ${target.date}` : ''}
+            </p>
+            {qType !== 'numberToTopic' && qType !== 'topicToSpokenNum' && (
+              <p className="text-xs text-stone-500 leading-relaxed">{target.topic}</p>
             )}
           </div>
 
@@ -405,7 +525,7 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, selectedBook, o
       <div className="p-4 sm:p-6 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xl sm:text-2xl font-serif font-bold text-stone-900">
-            {target.number}
+            {target.spokenNum || target.number}
           </span>
           {answered && target.name && (
             <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
@@ -422,7 +542,9 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, selectedBook, o
             <p className="text-base sm:text-lg font-serif font-bold text-amber-900">
               Telif Tarihi: {displayedDate}
             </p>
-            <p className="text-xs sm:text-sm text-stone-600">"{target.topic}"</p>
+            {answered && (
+              <p className="text-xs sm:text-sm text-stone-600">"{target.topic}"</p>
+            )}
           </div>
         ) : (
           <p className="text-base sm:text-lg font-serif text-stone-800 leading-relaxed bg-white p-4 rounded-xl border border-stone-200/80">
@@ -483,12 +605,12 @@ window.TrueFalseQuiz = function TrueFalseQuiz({ items, allItems, selectedBook, o
           </div>
           {!isTrue && askDate && (
             <p className="text-xs sm:text-sm text-stone-600">
-              <strong>Açıklama:</strong> <strong>{target.number}</strong> eserinin doğru telif tarihi <strong>{target.date}</strong> olmalıdır.
+              <strong>Açıklama:</strong> <strong>{target.spokenNum || target.number}</strong> eserinin doğru telif tarihi <strong>{target.date}</strong> olmalıdır.
             </p>
           )}
           {!isTrue && !askDate && fakeItem && (
             <p className="text-xs sm:text-sm text-stone-600">
-              <strong>Açıklama:</strong> Verilen konu aslında <strong>{fakeItem.number}</strong> ({fakeItem.book}) risalesine aittir. <strong>{target.number}</strong> ise: <em>"{target.topic}"</em>
+              <strong>Açıklama:</strong> Verilen konu aslında <strong>{fakeItem.spokenNum || fakeItem.number}</strong> ({fakeItem.book}) risalesine aittir. <strong>{target.spokenNum || target.number}</strong> ise: <em>"{target.topic}"</em>
             </p>
           )}
         </div>
@@ -505,7 +627,21 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
   const createChallenge = () => {
     if (!items || items.length === 0) return;
     const target = items[Math.floor(Math.random() * items.length)];
-    const askType = target.date && Math.random() > 0.65 ? 'date' : 'number';
+    // Soru tipleri:
+    // - 'spokenNumFromTopic': konu verilir, spokenNum (Örn: Birinci Söz) sorulur (isim gizli)
+    // - 'spokenNumFromName': özel isim verilir, spokenNum sorulur (konu gizli)
+    // - 'number': numara sorulur
+    // - 'name': özel isim sorulur (konu gizli)
+    // - 'date': telif tarihi sorulur
+    const candidates = ['number'];
+    if (target.spokenNum) {
+      candidates.push('spokenNumFromTopic');
+      if (target.name) candidates.push('spokenNumFromName');
+    }
+    if (target.name) candidates.push('name');
+    if (target.date) candidates.push('date');
+    const askType = candidates[Math.floor(Math.random() * candidates.length)];
+
     setChallenge({ target, askType });
     setInputValue('');
     setResult(null);
@@ -518,6 +654,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
   if (!challenge) return null;
 
   const { target, askType } = challenge;
+  const answered = result !== null;
 
   const normalizeTr = (str) =>
     str
@@ -528,7 +665,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!inputValue.trim() || result !== null) return;
+    if (!inputValue.trim() || answered) return;
 
     const userNorm = normalizeTr(inputValue);
     let isCorrect = false;
@@ -536,16 +673,23 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
     if (askType === 'date') {
       const targetDateNorm = normalizeTr(target.date);
       isCorrect = targetDateNorm.includes(userNorm) && userNorm.length >= 4;
+    } else if (askType === 'name') {
+      const nameNorm = normalizeTr(target.name);
+      isCorrect = Boolean(nameNorm) && (userNorm === nameNorm || (nameNorm.includes(userNorm) && userNorm.length >= 3));
+    } else if (askType === 'spokenNumFromTopic' || askType === 'spokenNumFromName') {
+      const spokenNorm = target.spokenNum ? normalizeTr(target.spokenNum) : '';
+      const fullNorm = normalizeTr(target.number);
+      isCorrect = Boolean(spokenNorm && userNorm === spokenNorm) || userNorm === fullNorm;
     } else {
       const numMatch = target.number.match(/^(\d+)/);
       const onlyDigits = numMatch ? numMatch[1] : '';
       const fullNorm = normalizeTr(target.number);
-      const nameNorm = target.name ? normalizeTr(target.name) : '';
+      const spokenNorm = target.spokenNum ? normalizeTr(target.spokenNum) : '';
 
       if (
         userNorm === fullNorm ||
-        (onlyDigits && userNorm === onlyDigits) ||
-        (nameNorm && userNorm === nameNorm)
+        (spokenNorm && userNorm === spokenNorm) ||
+        (onlyDigits && userNorm === onlyDigits)
       ) {
         isCorrect = true;
       }
@@ -554,6 +698,13 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
     setResult(isCorrect ? 'correct' : 'wrong');
     onRecordProgress(target.id, isCorrect);
   };
+
+  const correctAnswerText =
+    askType === 'date'
+      ? target.date
+      : askType === 'name'
+      ? target.name
+      : `${target.spokenNum || target.number} (${target.number})`;
 
   return (
     <div className="max-w-3xl mx-auto bg-white rounded-3xl p-5 sm:p-8 border border-stone-200 shadow-sm space-y-5 sm:space-y-6">
@@ -565,7 +716,44 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
       </div>
 
       <div className="p-4 sm:p-6 rounded-2xl bg-[#faf7f2] border border-stone-200 space-y-3.5">
-        {askType === 'number' ? (
+        {askType === 'spokenNumFromTopic' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Aşağıdaki Konunun Sözel Numarasını Yazın (Örn: Birinci Söz)
+            </p>
+            <div className="text-base sm:text-xl font-serif text-stone-900 leading-relaxed">
+              <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
+                [ Sözel Numara ? ]
+              </span>
+              <span> — "{target.topic}"</span>
+              {/* Konudan spokenNum sorulurken özel isim cevaplanana kadar gizli kalır */}
+              {answered && target.name && (
+                <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Özel İsim: {target.name}</p>
+              )}
+            </div>
+          </>
+        )}
+
+        {askType === 'spokenNumFromName' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Bu Özel İsme Sahip Risalenin Sözel Numarasını Yazın
+            </p>
+            <div className="text-base sm:text-xl font-serif text-stone-900 leading-relaxed">
+              <strong>{target.name}</strong> risalesinin sözel numarası{' '}
+              <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
+                [ Sözel Numara ? ]
+              </span>{' '}
+              dir.
+              {/* İsimden spokenNum sorulurken konu cevaplanana kadar gizli kalır */}
+              {answered && (
+                <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Konusu: {target.topic}</p>
+              )}
+            </div>
+          </>
+        )}
+
+        {askType === 'number' && (
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
               Boş Bırakılan Risale Numarasını Tamamlayın
@@ -574,22 +762,54 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
               <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
                 [ ? . {target.book === 'Sözler' ? 'Söz' : target.book === 'Mektubat' ? 'Mektup' : target.book === 'Lemalar' ? 'Lema' : 'Şua'} ]
               </span>
-              {result !== null && target.name && <span className="font-semibold text-stone-700"> ({target.name})</span>}
-              <span> — "{target.topic}"</span>
+              {answered && target.name && (
+                <span className="font-semibold text-stone-700"> ({target.name})</span>
+              )}
+              {!target.name && (
+                <span> — "{target.topic}"</span>
+              )}
+              {answered && target.name && (
+                <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Konusu: {target.topic}</p>
+              )}
             </div>
           </>
-        ) : (
+        )}
+
+        {askType === 'name' && (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Bu Risalenin Özel İsmini Yazın
+            </p>
+            <div className="text-base sm:text-xl font-serif text-stone-900 leading-relaxed">
+              <strong>{target.spokenNum || target.number}</strong> eserinin özel ismi{' '}
+              <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
+                [ Özel İsim ? ]
+              </span>{' '}
+              dir.
+              {answered && (
+                <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Konusu: {target.topic}</p>
+              )}
+            </div>
+          </>
+        )}
+
+        {askType === 'date' && (
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
               Bu Risalenin Telif Tarihini Yazın
             </p>
             <div className="text-base sm:text-xl font-serif text-stone-900 leading-relaxed">
-              <strong>{target.number}</strong> {result !== null && target.name ? `(${target.name})` : ''} eseri{' '}
+              <strong>{target.spokenNum || target.number}</strong> eseri{' '}
               <span className="inline-block px-3 py-0.5 mx-1 rounded-lg bg-amber-200/70 border-b-2 border-amber-700 font-bold text-amber-950">
                 [ Yıl ? ]
               </span>{' '}
               tarihinde telif edilmiştir.
-              <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Konusu: {target.topic}</p>
+              {answered && (
+                <>
+                  {target.name && <span className="font-semibold text-stone-700"> ({target.name})</span>}
+                  <p className="text-xs sm:text-sm text-stone-600 mt-2 font-sans">Konusu: {target.topic}</p>
+                </>
+              )}
             </div>
           </>
         )}
@@ -601,15 +821,19 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
           inputMode={askType === 'date' ? 'numeric' : 'text'}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
-          disabled={result !== null}
+          disabled={answered}
           placeholder={
-            askType === 'number'
-              ? `Örn: 10 veya ${target.number}`
+            askType === 'spokenNumFromTopic' || askType === 'spokenNumFromName'
+              ? `Örn: ${target.spokenNum || 'Onuncu Söz'}`
+              : askType === 'number'
+              ? `Örn: 10 veya ${target.spokenNum || target.number}`
+              : askType === 'name'
+              ? 'Örn: Haşir Risalesi'
               : 'Örn: 1932'
           }
           className="flex-1 px-4 py-3 rounded-xl border-2 border-stone-300 focus:border-amber-600 focus:outline-none text-base font-medium bg-white"
         />
-        {result === null ? (
+        {!answered ? (
           <button
             type="submit"
             className="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm transition-colors"
@@ -628,7 +852,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
         )}
       </form>
 
-      {result !== null && (
+      {answered && (
         <div
           className={`p-4 rounded-2xl border flex items-center gap-3 animate-fade-in ${
             result === 'correct'
@@ -645,8 +869,7 @@ window.FillInTheBlankQuiz = function FillInTheBlankQuiz({ items, selectedBook, o
               <p className="font-bold">Harika! Tam isabet.</p>
             ) : (
               <p>
-                <strong>Doğru Cevap:</strong>{' '}
-                {askType === 'number' ? `${target.number} ${target.name ? `(${target.name})` : ''}` : target.date}
+                <strong>Doğru Cevap:</strong> {correctAnswerText}
               </p>
             )}
           </div>
@@ -673,7 +896,6 @@ window.MatchingGame = function MatchingGame({ items, selectedBook, onRecordProgr
     setWrongPair(null);
   };
 
-  // Yalnızca kitap filtresi veya havuz büyüklüğü değiştiğinde yeni tur başlat; tek eşleştirmede sıfırlama
   useEffect(() => {
     startNewRound();
   }, [selectedBook, items.length]);
@@ -765,8 +987,7 @@ window.MatchingGame = function MatchingGame({ items, selectedBook, onRecordProgr
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-serif font-bold text-sm sm:text-base truncate">{item.number}</div>
-                      {/* Eşleştirme tamamlanana kadar özel ismi gizle ki ipucu vermesin */}
+                      <div className="font-serif font-bold text-sm sm:text-base truncate">{item.spokenNum || item.number}</div>
                       {isMatched && item.name && (
                         <div className="text-[11px] sm:text-xs mt-0.5 truncate text-emerald-700">
                           {item.name}

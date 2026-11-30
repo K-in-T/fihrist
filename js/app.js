@@ -252,11 +252,11 @@ function App() {
       <div className="min-h-screen bg-[#faf7f2] flex flex-col items-center justify-center p-6 text-center space-y-4">
         <img
           src="./app-icon.png"
-          alt="Risale-i Nur Fihrist Akademisi İkonu"
+          alt="Risale-i Nur Fihrist Çalşması"
           className="w-16 h-16 rounded-none shadow-lg object-cover animate-pulse"
         />
         <div>
-          <h1 className="font-serif font-bold text-xl text-stone-900">Risale-i Nur Fihrist Akademisi</h1>
+          <h1 className="font-serif font-bold text-xl text-stone-900">Risale-i Nur Fihrist Çalşması</h1>
           <p className="text-xs text-stone-500 mt-1">Oturum durumu kontrol ediliyor...</p>
         </div>
       </div>
@@ -355,12 +355,12 @@ function App() {
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
                   src="./app-icon.png"
-                  alt="Risale-i Nur Fihrist Akademisi İkonu"
+                  alt="Risale-i Nur Fihrist Çalışması"
                   className="w-9 h-9 sm:w-10 sm:h-10 rounded-none object-cover shadow-md shrink-0"
                 />
                 <div className="min-w-0">
                   <h1 className="text-base sm:text-xl font-serif font-bold text-stone-900 tracking-tight leading-tight truncate">
-                    Risale-i Nur Fihrist Akademisi
+                    Risale-i Nur Fihrist Çalışması
                   </h1>
                   <p className="text-[11px] sm:text-xs text-stone-500 mt-0.5 flex items-center gap-1.5 truncate">
                     <span className="truncate">Sözler • Mektubat • Lemalar • Şualar</span>
@@ -372,18 +372,7 @@ function App() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setIsAuthModalOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border shadow-2xs transition-all bg-emerald-50 hover:bg-emerald-100 text-emerald-950 border-emerald-300"
-                >
-                  <Icon name="user-check" className="w-3.5 h-3.5 text-emerald-700" />
-                  <span className="max-w-[110px] truncate">
-                    {user.email ? user.email.split('@')[0] : 'Hesabım'}
-                  </span>
-                </button>
-
-                {!isStandalone && (
+              <div className="flex items-center gap-1.5 shrink-0">{!isStandalone && (
                   <button
                     onClick={() => setIsInstallModalOpen(true)}
                     title="Telefon Ana Ekranına Ekle"
